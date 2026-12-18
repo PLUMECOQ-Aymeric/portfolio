@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Config PC — budget 1800 €</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --card:#fff; --ink:#1c2230; --muted:#667085; --line:#e3e6ec;
+    --accent:#2f6feb; --accent-soft:#e8f0fe;
+    --ok:#1a7f4b; --ok-soft:#e6f5ec;
+    --warn:#a15c00; --warn-soft:#fff4e0;
+    --err:#b42318; --err-soft:#fdecea;
+    --radius:12px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+  header{padding:32px 24px 8px;max-width:1240px;margin:0 auto}
+  h1{margin:0 0 6px;font-size:28px;letter-spacing:-.01em}
+  .sub{color:var(--muted);margin:0;max-width:760px}
+  .wrap{max-width:1240px;margin:0 auto;padding:16px 24px 60px;display:grid;grid-template-columns:1fr 360px;gap:24px;align-items:start}
+  @media (max-width:960px){.wrap{grid-template-columns:1fr}.summary{position:static!important}}
+
+
+  h2{font-size:18px;margin:0 0 4px}
+  .section{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:18px}
+  .section .hint{color:var(--muted);font-size:13.5px;margin:0 0 12px}
+  .num{display:inline-flex;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-size:13px;align-items:center;justify-content:center;margin-right:8px;vertical-align:2px}
+
+
+  .acc{padding:0;overflow:hidden}
+  .acc-head{width:100%;display:flex;align-items:center;gap:12px;padding:16px 18px;background:none;border:0;font:inherit;color:inherit;cursor:pointer;text-align:left}
+  .acc-head:hover{background:#fafbfd}
+  .acc-head h2{margin:0;flex-shrink:0}
+  .acc-pick{flex:1;min-width:0;text-align:right;font-size:13.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .acc-pick b{color:var(--ink)}
+  .acc-pick.none{color:var(--warn);font-style:italic}
+  .chev{flex-shrink:0;width:10px;height:10px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .2s;margin:0 4px 4px}
+  .acc.open .chev{transform:rotate(-135deg);margin-bottom:-4px}
+  .acc-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .25s ease}
+  .acc.open .acc-body{grid-template-rows:1fr}
+  .acc-body > div{overflow:hidden}
+  .acc-inner{padding:0 18px 18px}
+  .acc-all{display:flex;justify-content:flex-end;gap:8px;margin:-6px 0 10px}
+  .acc-all button{font:inherit;font-size:13px;background:none;border:0;color:var(--accent);cursor:pointer;padding:4px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+  .item{position:relative;border:1.5px solid var(--line);border-radius:10px;padding:12px 12px 10px;cursor:pointer;background:#fff;transition:border-color .15s, background .15s}
+  .item:hover{border-color:#b8c7e6}
+  .item.sel{border-color:var(--accent);background:var(--accent-soft)}
+  .item.dim{opacity:.55}
+  .item .name{font-weight:600;font-size:14.5px;padding-right:22px}
+  .item .desc{color:var(--muted);font-size:12.8px;margin:4px 0 8px}
+  .games{font-size:12.5px;background:#f4f6fa;border-radius:8px;padding:7px 9px;margin:0 0 8px;display:flex;flex-direction:column;gap:4px}
+  .games b{display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:.03em;color:var(--accent)}
+  .item .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .tags{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
+  .tag{font-size:11.5px;padding:2px 7px;border-radius:99px;background:#eef1f5;color:#3d4556}
+  .tag.good{background:var(--ok-soft);color:var(--ok)}
+  .tag.bad{background:var(--err-soft);color:var(--err)}
+  .tag.mid{background:var(--warn-soft);color:var(--warn)}
+  .check{position:absolute;top:10px;right:10px;width:18px;height:18px;border-radius:50%;border:1.5px solid #c5ccd8;background:#fff}
+  .item.sel .check{background:var(--accent);border-color:var(--accent);box-shadow:inset 0 0 0 3px #fff}
+  .perf{display:flex;gap:2px}
+  .perf i{width:10px;height:6px;border-radius:2px;background:#dde2ea}
+  .perf i.on{background:var(--accent)}
+
+  .summary{position:sticky;top:16px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+  .count{font-size:22px;font-weight:800;letter-spacing:-.01em}
+  .count small{font-size:14px;font-weight:500;color:var(--muted)}
+  .bar{height:10px;border-radius:99px;background:#eceff4;overflow:hidden;margin:10px 0 14px}
+  .bar div{height:100%;background:var(--ok);transition:width .25s, background .25s}
+  .lines{list-style:none;margin:0;padding:0;font-size:13.5px}
+  .lines li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line)}
+  .lines li span:first-child{color:var(--muted);min-width:82px}
+  .lines li span:nth-child(2){flex:1}
+  .lines li.missing span:nth-child(2){color:#9aa3b2;font-style:italic}
+  .alerts{margin:14px 0 0;display:flex;flex-direction:column;gap:6px}
+  .alert{font-size:13px;padding:8px 10px;border-radius:8px}
+  .alert.err{background:var(--err-soft);color:var(--err)}
+  .alert.warn{background:var(--warn-soft);color:var(--warn)}
+  .alert.ok{background:var(--ok-soft);color:var(--ok)}
+  .alert.info{background:#eef1f5;color:#3d4556}
+  .btns{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+  button.b{font:inherit;font-size:13.5px;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer}
+  button.b.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  button.b:hover{filter:brightness(.97)}
+  .tips ul{margin:6px 0 0;padding-left:18px;font-size:14px}
+  .tips li{margin-bottom:6px}
+  .small{font-size:12.5px;color:var(--muted)}
+  a{color:var(--accent)}
+  @media print{.btns,.acc-all,.chev,.tips{display:none}.acc .acc-body{grid-template-rows:1fr}.wrap{display:block}.summary{position:static}.item:not(.sel){display:none}}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Monter son PC — budget 1800 €</h1>
+  <p class="sub">Choisis une pièce par catégorie : la page te prévient si deux pièces ne sont pas compatibles.</p>
+</header>
+
+<div class="wrap">
+  <main>
+    <div class="acc-all"><button id="openAll">Tout déplier</button><button id="closeAll">Tout replier</button></div>
+    <div id="cats"></div>
+
+    <section class="section tips acc" id="tips">
+      <button class="acc-head" aria-expanded="false"><h2>Conseils avant d'acheter</h2><span class="acc-pick"></span><span class="chev"></span></button>
+      <div class="acc-body"><div><div class="acc-inner">
+      <ul>
+        <li><b>La carte graphique compte le plus pour jouer.</b> Mieux vaut un processeur moyen et une bonne carte graphique que l'inverse.</li>
+        <li><b>RAM : toujours 2 barrettes identiques</b> (2×8 Go ou 2×16 Go), pas une seule. Avec 16 Go on joue bien aujourd'hui. Quand les prix baisseront (pas avant 2027-2028 selon les analystes), on pourra passer à 32 Go.</li>
+        <li><b>Regarder aussi les PC déjà montés.</b> Avec la pénurie de mémoire, certains PC vendus tout assemblés reviennent moins cher que les pièces achetées une par une.</li>
+        <li><b>La carte graphique d'occasion</b> peut faire économiser pas mal, à condition d'acheter à quelqu'un de fiable et de la tester.</li>
+        <li><b>Ne pas oublier :</b> Windows (on peut l'installer sans clé et l'activer plus tard), l'écran, le clavier, la souris et le casque ne sont pas comptés ici.</li>
+        <li><b>Ryzen 9000 sur carte mère B650 :</b> les cartes vendues aujourd'hui ont presque toutes le bon BIOS, mais il vaut mieux vérifier « Ryzen 9000 ready » sur la fiche produit.</li>
+      </ul>
+      </div></div></div>
+    </section>
+  </main>
+
+  <aside class="summary" id="summary">
+    <div class="count" id="count"></div>
+    <div class="bar"><div id="bar"></div></div>
+    <ul class="lines" id="lines"></ul>
+    <div class="alerts" id="alerts"></div>
+    <div class="btns">
+      <button class="b primary" id="copy">Copier la liste</button>
+      <button class="b" onclick="window.print()">Imprimer</button>
+      <button class="b" id="reset">Tout effacer</button>
+    </div>
+  </aside>
+</div>
+
+<script>
+const CATS = [
+  { id:'cpu', name:'Processeur', hint:"Le cerveau du PC. Les modèles « X3D » sont les meilleurs pour les jeux, et c'est surtout le processeur qui donne beaucoup d'images par seconde sur Valorant. AM5 = AMD, LGA1851 = Intel : la carte mère doit avoir le même support.", items:[
+    {id:'r5-7600',   name:'AMD Ryzen 5 7600',     perf:2, socket:'AM5',     cooler:true,  tdp:65,  desc:"6 cœurs. Ventirad fourni dans la boîte.", tags:[['Ventirad fourni','good'],['AM5']]},
+    {id:'r5-9600x',  name:'AMD Ryzen 5 9600X',    perf:3, socket:'AM5',     cooler:false, tdp:65,  desc:"6 cœurs, un peu plus rapide que le 7600. Très bon prix en ce moment.", tags:[['Bon rapport qualité/prix','good'],['AM5']]},
+    {id:'r5-7500x3d',name:'AMD Ryzen 5 7500X3D',  perf:4, socket:'AM5',     cooler:false, tdp:65,  desc:"6 cœurs avec cache 3D : excellent en jeu pour son prix.", tags:[['Top pour jouer','good'],['AM5']]},
+    {id:'r7-9700x',  name:'AMD Ryzen 7 9700X',    perf:3, socket:'AM5',     cooler:false, tdp:65,  desc:"8 cœurs. Bien si ton frère fait aussi du montage vidéo ou du stream.", tags:[['Polyvalent'],['AM5']]},
+    {id:'r7-7800x3d',name:'AMD Ryzen 7 7800X3D',  perf:5, socket:'AM5',     cooler:false, tdp:120, desc:"8 cœurs, cache 3D. Encore un des meilleurs processeurs pour jouer.", tags:[['Top pour jouer','good'],['AM5']]},
+    {id:'r7-9800x3d',name:'AMD Ryzen 7 9800X3D',  perf:5, socket:'AM5',     cooler:false, tdp:120, desc:"Le meilleur pour jouer, mais cher pour ce budget.", tags:[['Très haut de gamme','mid'],['AM5']]},
+    {id:'i5-245k',   name:'Intel Core Ultra 5 245K', perf:3, socket:'LGA1851', cooler:false, tdp:125, desc:"14 cœurs. Bon en jeu et très bon en multitâche.", tags:[['Bon rapport qualité/prix','good'],['LGA1851']]},
+    {id:'i7-265k',   name:'Intel Core Ultra 7 265K', perf:3, socket:'LGA1851', cooler:false, tdp:125, desc:"20 cœurs. Plutôt pour le travail (montage, 3D) que pour le jeu pur.", tags:[['Polyvalent'],['LGA1851']]},
+  ]},
+  { id:'cooler', name:'Refroidissement', hint:"Le ventilateur posé sur le processeur. Un ventirad simple suffit pour tous les processeurs de la liste.", items:[
+    {id:'stock',  name:'Ventirad fourni',  perf:1, desc:"Seulement si le processeur en contient un dans la boîte (Ryzen 5 7600).", tags:[['Gratuit','good']]},
+    {id:'tour1',  name:'Ventirad simple tour', perf:3, desc:"Ex. : Thermalright Assassin X 120, Arctic Freezer 36. Silencieux et efficace.", tags:[['Conseillé','good']]},
+    {id:'tour2',  name:'Ventirad double tour', perf:4, desc:"Ex. : Thermalright Peerless Assassin 120. Plus silencieux sous forte charge.", tags:[]},
+    {id:'aio240', name:'Watercooling AIO 240 mm', perf:4, desc:"Plus joli, mais pas plus utile qu'un bon ventirad pour ces processeurs.", tags:[['Esthétique','mid']]},
+  ]},
+  { id:'mobo', name:'Carte mère', hint:"Elle relie tout. Elle doit avoir le même support que le processeur. « M » = format micro-ATX (plus petit), sinon ATX. Vérifie que le format rentre dans ton boîtier.", items:[
+    {id:'b650m',  name:'AM5 — B650M Wi-Fi', perf:2, socket:'AM5', form:'matx', desc:"Ex. : MSI B650M Gaming Plus WiFi. Largement suffisante pour jouer.", tags:[['Conseillé','good'],['micro-ATX'],['Wi-Fi']]},
+    {id:'b650',   name:'AM5 — B650 ATX Wi-Fi', perf:3, socket:'AM5', form:'atx', desc:"Format standard, plus de ports et d'emplacements.", tags:[['ATX'],['Wi-Fi']]},
+    {id:'b850m',  name:'AM5 — B850M Wi-Fi', perf:3, socket:'AM5', form:'matx', desc:"Version récente du B650, Wi-Fi plus moderne, SSD PCIe 5.", tags:[['micro-ATX'],['Wi-Fi']]},
+    {id:'b850',   name:'AM5 — B850 ATX Wi-Fi', perf:4, socket:'AM5', form:'atx', desc:"Ex. : MSI B850 Tomahawk / Gigabyte B850 Aorus Elite.", tags:[['ATX'],['Wi-Fi']]},
+    {id:'x870',   name:'AM5 — X870 ATX Wi-Fi', perf:5, socket:'AM5', form:'atx', desc:"Haut de gamme : USB4, Wi-Fi 7. Inutile pour jouer.", tags:[['Pas utile ici','bad'],['ATX']]},
+    {id:'b860m',  name:'Intel — B860M Wi-Fi', perf:2, socket:'LGA1851', form:'matx', desc:"Pour les Core Ultra. Suffisante pour jouer.", tags:[['micro-ATX'],['Wi-Fi']]},
+    {id:'b860',   name:'Intel — B860 ATX Wi-Fi', perf:3, socket:'LGA1851', form:'atx', desc:"Format standard pour Core Ultra.", tags:[['ATX'],['Wi-Fi']]},
+    {id:'z890',   name:'Intel — Z890 ATX Wi-Fi', perf:5, socket:'LGA1851', form:'atx', desc:"Pour l'overclocking. Inutile pour ce budget.", tags:[['Pas utile ici','bad'],['ATX']]},
+  ]},
+  { id:'ram', name:'Mémoire (RAM)', hint:"Toujours en 2 barrettes identiques. DDR5-6000 est le bon choix pour AMD comme pour Intel. C'est la pièce qui a le plus augmenté.", items:[
+    {id:'16', name:'16 Go (2×8 Go) DDR5-6000', perf:2, gb:16, desc:"Suffisant pour la plupart des jeux aujourd'hui. Le choix raisonnable vu les prix.", tags:[['Conseillé (prix)','good']]},
+    {id:'32', name:'32 Go (2×16 Go) DDR5-6000', perf:4, gb:32, desc:"L'idéal pour jouer + Discord + navigateur, et pour durer. Mais très cher en ce moment.", tags:[['Idéal','good'],['Très cher','mid']]},
+    {id:'48', name:'48 Go (2×24 Go) DDR5-6000', perf:5, gb:48, desc:"Pour le montage vidéo lourd. Hors budget.", tags:[['Hors budget','bad']]},
+    {id:'64', name:'64 Go (2×32 Go) DDR5-6000', perf:5, gb:64, desc:"Usage professionnel uniquement.", tags:[['Hors budget','bad']]},
+  ]},
+  { id:'gpu', name:'Carte graphique', hint:"La pièce la plus importante pour Cyberpunk, qui est un des jeux les plus lourds. Valorant tourne bien sur toutes ces cartes. « Go » = mémoire vidéo : 12 Go minimum conseillé en 2026.", items:[
+    {id:'5060',  name:'NVIDIA RTX 5060 — 8 Go', perf:2, psu:550, vram:8, desc:"1080p. Seulement 8 Go : certains jeux récents sont déjà limités.", cp:["Jouable en 1080p avec DLSS, mais les 8 Go limitent les textures et le ray tracing.",'mid'], tags:[['1080p'],['8 Go = juste','bad']]},
+    {id:'5060ti',name:'NVIDIA RTX 5060 Ti — 16 Go', perf:3, psu:600, vram:16, desc:"1080p très élevé, 1440p correct. DLSS 4 très efficace.", cp:["Fluide en 1080p ultra, 1440p avec DLSS. Ray tracing possible avec DLSS + génération d'images.",'good'], tags:[['1080p / 1440p'],['Conseillé','good']]},
+    {id:'9060xt',name:'AMD RX 9060 XT — 16 Go', perf:3, psu:600, vram:16, desc:"Équivalente à la 5060 Ti, parfois un peu devant en jeu classique.", cp:["Fluide en 1080p ultra, 1440p avec FSR 4. Plus faible que NVIDIA en ray tracing.",'good'], tags:[['1080p / 1440p'],['Conseillé','good']]},
+    {id:'5070',  name:'NVIDIA RTX 5070 — 12 Go', perf:4, psu:650, vram:12, desc:"1440p élevé. Fait sauter le budget, sauf en réduisant ailleurs.", cp:["Très à l'aise en 1440p, ray tracing correct avec DLSS. 12 Go : juste pour le ray tracing maximum.",'good'], tags:[['1440p'],['Budget serré','mid']]},
+    {id:'9070',  name:'AMD RX 9070 — 16 Go', perf:4, psu:650, vram:16, desc:"1440p élevé, 16 Go. Un peu au-dessus de la RTX 5070.", cp:["Très à l'aise en 1440p ultra. Ray tracing correct, un peu derrière NVIDIA.",'good'], tags:[['1440p'],['Budget serré','mid']]},
+    {id:'9070xt',name:'AMD RX 9070 XT — 16 Go', perf:5, psu:750, vram:16, desc:"1440p ultra, 4K possible. Le meilleur choix si le budget monte un peu.", cp:["1440p ultra sans souci, ray tracing bon.",'good'], tags:[['1440p / 4K'],['Au-dessus du budget','mid']]},
+    {id:'5070ti',name:'NVIDIA RTX 5070 Ti — 16 Go', perf:5, psu:750, vram:16, desc:"Pour info : très au-dessus du budget en ce moment.", cp:["1440p avec ray tracing poussé (path tracing) grâce au DLSS, 4K possible.",'good'], tags:[['Hors budget','bad']]},
+  ]},
+  { id:'ssd', name:'Stockage (SSD)', hint:"SSD NVMe (format M.2, se visse sur la carte mère). Un jeu récent prend 80 à 150 Go.", items:[
+    {id:'500', name:'SSD NVMe 500 Go', perf:1, desc:"Windows + 2 ou 3 gros jeux. Vite plein.", tags:[['Juste','bad']]},
+    {id:'1to', name:'SSD NVMe 1 To (PCIe 4.0)', perf:3, desc:"Ex. : WD SN770, Crucial P3 Plus. Le bon compromis.", tags:[['Conseillé','good']]},
+    {id:'2to', name:'SSD NVMe 2 To (PCIe 4.0)', perf:5, desc:"Beaucoup de jeux installés. On peut aussi l'ajouter plus tard.", tags:[['Confort'],['Cher','mid']]},
+  ]},
+  { id:'psu', name:'Alimentation', hint:"Ne jamais prendre une alimentation premier prix. 80+ Gold et une marque connue (Corsair, Seasonic, MSI, be quiet!, Cooler Master).", items:[
+    {id:'550', name:'550 W — 80+ Bronze', perf:2, watt:550, desc:"Suffisante pour une RTX 5060.", tags:[]},
+    {id:'650', name:'650 W — 80+ Gold', perf:3, watt:650, desc:"Pour la plupart des cartes de la liste.", tags:[['Conseillé','good']]},
+    {id:'750', name:'750 W — 80+ Gold (ATX 3.1)', perf:4, watt:750, desc:"Permet de changer de carte graphique plus tard sans changer l'alim.", tags:[['Évolutif','good']]},
+    {id:'850', name:'850 W — 80+ Gold (ATX 3.1)', perf:5, watt:850, desc:"Large marge. Pas nécessaire ici.", tags:[]},
+  ]},
+];
+
+const KEY = 'config-pc-1800-v3';
+let state = { sel:{} };
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) state = Object.assign(state, s); } catch(e){}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} };
+
+const find = (cat, id) => CATS.find(c => c.id===cat).items.find(i => i.id===id);
+const chosen = cat => state.sel[cat] ? find(cat, state.sel[cat]) : null;
+
+const openCats = new Set();
+
+function setOpen(sec, id, open){
+  if (open) openCats.add(id); else openCats.delete(id);
+  sec.classList.toggle('open', open);
+  sec.querySelector('.acc-head').setAttribute('aria-expanded', open);
+}
+
+function renderCats(){
+  const root = document.getElementById('cats');
+  root.innerHTML = '';
+  const cpu = chosen('cpu');
+  CATS.forEach((cat, idx) => {
+    const sec = document.createElement('section');
+    sec.className = 'section acc' + (openCats.has(cat.id) ? ' open' : '');
+    const it0 = chosen(cat.id);
+    const pick = it0
+      ? `<span class="acc-pick"><b>${it0.name}</b></span>`
+      : `<span class="acc-pick none">à choisir</span>`;
+    sec.innerHTML = `<button class="acc-head" aria-expanded="${openCats.has(cat.id)}"><h2><span class="num">${idx+1}</span>${cat.name}</h2>${pick}<span class="chev"></span></button>
+      <div class="acc-body"><div><div class="acc-inner"><p class="hint">${cat.hint}</p></div></div></div>`;
+    sec.querySelector('.acc-head').onclick = () => setOpen(sec, cat.id, !sec.classList.contains('open'));
+    const inner = sec.querySelector('.acc-inner');
+    const grid = document.createElement('div');
+    grid.className = 'grid';
+    cat.items.forEach(it => {
+      const d = document.createElement('div');
+      let dim = false;
+      if (cat.id==='mobo' && cpu && it.socket !== cpu.socket) dim = true;
+      if (cat.id==='cooler' && it.id==='stock' && cpu && !cpu.cooler) dim = true;
+      d.className = 'item' + (state.sel[cat.id]===it.id ? ' sel' : '') + (dim ? ' dim' : '');
+      const perf = Array.from({length:5}, (_,i) => `<i class="${i < it.perf ? 'on' : ''}"></i>`).join('');
+      d.innerHTML = `<span class="check"></span>
+        <div class="name">${it.name}</div>
+        <div class="desc">${it.desc}</div>
+        ${it.cp ? `<div class="games"><div><b>Cyberpunk 2077</b> ${it.cp[0]}</div><div><b>Valorant</b> Aucun souci : très léger, c'est surtout le processeur qui compte.</div></div>` : ''}
+        <div class="tags">${it.tags.map(([t,c]) => `<span class="tag ${c||''}">${t}</span>`).join('')}</div>
+        <div class="row"><div class="perf" title="Niveau">${perf}</div></div>`;
+      d.onclick = () => {
+        state.sel[cat.id] = state.sel[cat.id]===it.id ? undefined : it.id;
+        save(); renderAll();
+      };
+      grid.appendChild(d);
+    });
+    inner.appendChild(grid);
+    root.appendChild(sec);
+  });
+}
+
+function checks(){
+  const a = [];
+  const cpu=chosen('cpu'), mobo=chosen('mobo'), cool=chosen('cooler'), gpu=chosen('gpu'), psu=chosen('psu'), ram=chosen('ram'), ssd=chosen('ssd');
+  if (cpu && mobo && cpu.socket !== mobo.socket)
+    a.push(['err', `Incompatible : le processeur ${cpu.name} (${cpu.socket}) ne rentre pas dans une carte mère ${mobo.socket}.`]);
+  if (cpu && cool && cool.id==='stock' && !cpu.cooler)
+    a.push(['err', `Le processeur ${cpu.name} est vendu sans ventirad : il faut en acheter un.`]);
+  if (gpu && psu && psu.watt < gpu.psu)
+    a.push(['err', `Alimentation trop faible : la ${gpu.name.split(' — ')[0]} demande au moins ${gpu.psu} W.`]);
+  else if (gpu && psu && cpu && cpu.tdp > 100 && psu.watt < gpu.psu + 50)
+    a.push(['warn', `Alimentation un peu juste avec ce processeur : vise ${gpu.psu + 50} W ou plus.`]);
+  if (gpu && gpu.vram < 12)
+    a.push(['warn', `8 Go de mémoire vidéo, c'est déjà juste pour les jeux récents en 2026.`]);
+  if (ram && ram.gb === 16)
+    a.push(['info', `16 Go suffisent pour jouer aujourd'hui. 32 Go seront conseillés quand les prix baisseront.`]);
+  if (ssd && ssd.id==='500')
+    a.push(['info', `500 Go se remplissent vite avec les jeux actuels.`]);
+  const missing = CATS.filter(c => !state.sel[c.id]).map(c => c.name.toLowerCase());
+  if (missing.length) a.push(['info', `Il manque : ${missing.join(', ')}.`]);
+  if (!missing.length && !a.some(x => x[0]==='err')) a.unshift(['ok', `Toutes les pièces sont compatibles.`]);
+  return a;
+}
+
+function renderSummary(){
+  const lines = document.getElementById('lines');
+  lines.innerHTML = '';
+  let n = 0;
+  CATS.forEach(c => {
+    const it = chosen(c.id);
+    const li = document.createElement('li');
+    if (it){ n++; li.innerHTML = `<span>${c.name}</span><span>${it.name}</span>`; }
+    else { li.className='missing'; li.innerHTML = `<span>${c.name}</span><span>à choisir</span>`; }
+    lines.appendChild(li);
+  });
+  document.getElementById('count').innerHTML = `${n} / ${CATS.length} <small>pièces choisies</small>`;
+  const bar = document.getElementById('bar');
+  bar.style.width = (n / CATS.length * 100) + '%';
+  bar.style.background = 'var(--accent)';
+  document.getElementById('alerts').innerHTML = checks().map(([t,m]) => `<div class="alert ${t}">${m}</div>`).join('');
+}
+
+function renderAll(){ renderCats(); renderSummary(); }
+
+const tips = document.getElementById('tips');
+tips.querySelector('.acc-head').onclick = () => {
+  const o = !tips.classList.contains('open');
+  tips.classList.toggle('open', o);
+  tips.querySelector('.acc-head').setAttribute('aria-expanded', o);
+};
+document.getElementById('openAll').onclick = () => { CATS.forEach(c => openCats.add(c.id)); renderCats(); };
+document.getElementById('closeAll').onclick = () => { openCats.clear(); renderCats(); };
+
+document.getElementById('reset').onclick = () => {
+  if (!confirm('Effacer toute la sélection ?')) return;
+  state = { sel:{} }; save(); renderAll();
+};
+
+document.getElementById('copy').onclick = async () => {
+  const rows = CATS.map(c => { const it = chosen(c.id); return `${c.name} : ${it ? it.name : '(à choisir)'}`; });
+  const txt = `Config PC\n` + rows.join('\n');
+  const btn = document.getElementById('copy');
+  try { await navigator.clipboard.writeText(txt); btn.textContent = 'Copié !'; }
+  catch(e){ prompt('Copie ce texte :', txt); }
+  setTimeout(() => btn.textContent = 'Copier la liste', 1500);
+};
+
+CATS.forEach(c => { if (state.sel[c.id] && !c.items.some(i => i.id === state.sel[c.id])) delete state.sel[c.id]; });
+renderAll();
+</script>
+</body>
+</html>
